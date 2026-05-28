@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE struts PUBLIC
+    "-//Apache Software Foundation//DTD Struts Configuration 2.5//EN"
+    "http://struts.apache.org/dtds/struts-2.5.dtd">
+
+<struts>
+    <constant name="struts.devMode" value="false"/>
+    <constant name="struts.action.extension" value="action"/>
+    <constant name="struts.parameters.requireAnnotations" value="false"/>
+    <constant name="struts.ognl.expressionCacheSize" value="1000"/>
+
+    <package name="default" namespace="/" extends="struts-default">
+
+        <interceptors>
+            <interceptor name="auth" class="com.lostandfound.interceptor.AuthenticationInterceptor"/>
+            <interceptor-stack name="authStack">
+                <interceptor-ref name="auth"/>
+                <interceptor-ref name="defaultStack"/>
+            </interceptor-stack>
+        </interceptors>
+
+        <global-results>
+            <result name="loginRedirect" type="redirectAction">adminLogin</result>
+            <result name="accessDenied" type="redirectAction">home</result>
+        </global-results>
+
+        <action name="adminLogin" class="com.lostandfound.action.AdminAuthAction" method="execute">
+            <result name="input">/WEB-INF/jsp/admin-login.jsp</result>
+            <result name="success" type="redirectAction">admin</result>
+        </action>
+
+        <action name="adminLogout" class="com.lostandfound.action.AdminAuthAction" method="logout">
+            <result name="success" type="redirectAction">home</result>
+        </action>
+
+        <action name="home" class="com.lostandfound.action.HomeAction" method="execute">
+            <result name="success">/WEB-INF/jsp/home.jsp</result>
+        </action>
+
+        <action name="reportItem" class="com.lostandfound.action.ReportItemAction" method="execute">
+            <result name="input">/WEB-INF/jsp/report-item.jsp</result>
+            <result name="success" type="redirectAction">home</result>
+        </action>
+
+        <action name="searchItems" class="com.lostandfound.action.SearchItemsAction" method="execute">
+            <result name="success">/WEB-INF/jsp/search-results.jsp</result>
+        </action>
+
+        <action name="admin" class="com.lostandfound.action.AdminAction" method="execute">
+            <interceptor-ref name="authStack"/>
+            <result name="success">/WEB-INF/jsp/admin-dashboard.jsp</result>
+        </action>
+
+        <action name="verifyFoundItem" class="com.lostandfound.action.AdminAction" method="verifyFoundItem">
+            <interceptor-ref name="authStack"/>
+            <result name="success" type="redirectAction">admin</result>
+            <result name="error" type="redirectAction">admin</result>
+        </action>
+
+        <action name="resolveItem" class="com.lostandfound.action.AdminAction" method="resolveItem">
+            <interceptor-ref name="authStack"/>
+            <result name="success" type="redirectAction">admin</result>
+            <result name="error" type="redirectAction">admin</result>
+        </action>
+
+        <action name="markItemAsReturned" class="com.lostandfound.action.AdminAction" method="markItemAsReturned">
+            <interceptor-ref name="authStack"/>
+            <result name="success" type="redirectAction">admin</result>
+            <result name="error" type="redirectAction">admin</result>
+        </action>
+    </package>
+
+</struts>

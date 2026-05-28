@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE struts PUBLIC
+        "-//Apache Software Foundation//DTD Struts Configuration 2.5//EN"
+        "http://struts.apache.org/dtds/struts-2.5.dtd">
+
+<struts>
+    <constant name="struts.devMode" value="true" />
+
+    <package name="assignment" extends="struts-default" namespace="/">
+        <action name="start">
+            <result>/input.jsp</result>
+        </action>
+
+        <action name="submitAssignment" class="com.AssignmentSubmissionSystem.action.AssignmentAction" method="execute">
+            <result name="input">/input.jsp</result>
+            <result name="success">/success.jsp</result>
+        </action>
+
+        <action name="adminLogin" class="com.AssignmentSubmissionSystem.action.AdminAuthAction" method="showLogin">
+            <result name="input">/admin-login.jsp</result>
+            <result name="success" type="redirectAction">adminAssignments</result>
+        </action>
+
+        <action name="adminLoginSubmit" class="com.AssignmentSubmissionSystem.action.AdminAuthAction" method="login">
+            <result name="input">/admin-login.jsp</result>
+            <result name="success" type="redirectAction">adminAssignments</result>
+        </action>
+
+        <action name="adminLogout" class="com.AssignmentSubmissionSystem.action.AdminAuthAction" method="logout">
+            <result name="success" type="redirectAction">adminLogin</result>
+        </action>
+
+        <action name="adminAssignments" class="com.AssignmentSubmissionSystem.action.AdminAction" method="viewAll">
+            <result name="success">/admin.jsp</result>
+            <result name="login">/admin-login.jsp</result>
+        </action>
+    </package>
+</struts>

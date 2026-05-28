@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Ticket #' + ${ticket.id}">Ticket Detail</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <style>
+        .container { max-width: 900px; margin: 0 auto; padding: 2rem; }
+        .title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .title-row h1 { margin: 0; }
+        .card { background: white; padding: 1.5rem; border-radius: 0.75rem; border: 1px solid #e2e8f0; margin-bottom: 1rem; }
+        .header { display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: start; margin-bottom: 1.5rem; }
+        .detail-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+        .detail-item { padding: 0.75rem; background: #f7f8fc; border-radius: 0.5rem; border-left: 3px solid #0f766e; }
+        .detail-label { font-weight: 600; color: #0f766e; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .detail-value { color: #1e293b; margin-top: 0.35rem; word-break: break-word; }
+        .status-badge, .priority-badge { display: inline-block; padding: 0.35rem 0.75rem; border-radius: 0.35rem; font-size: 0.85rem; font-weight: 500; }
+        .status-open { background: #dcfce7; color: #166534; }
+        .status-in_progress { background: #fef3c7; color: #92400e; }
+        .status-resolved { background: #dbeafe; color: #1e40af; }
+        .status-closed { background: #f3e8e8; color: #7c2d12; }
+        .priority-low { background: #dbeafe; color: #1e40af; }
+        .priority-medium { background: #fef3c7; color: #92400e; }
+        .priority-high { background: #fed7aa; color: #9a3412; }
+        .priority-critical { background: #fee2e2; color: #991b1b; }
+        .description { padding: 1rem; background: #f7f8fc; border-radius: 0.5rem; border-left: 3px solid #0f766e; white-space: pre-wrap; word-break: break-word; line-height: 1.6; }
+        .button-group { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+        .button-group a { flex: 1; text-align: center; display: flex; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="title-row">
+        <h1 th:text="'Ticket #' + ${ticket.id}"></h1>
+        <div class="button-group" style="margin-bottom: 0;">
+            <a class="button" th:href="@{/tickets/{id}/edit(id=${ticket.id})}">Edit</a>
+            <a class="button secondary" th:href="@{/tickets}">Back to List</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="header">
+            <div>
+                <h2 th:text="${ticket.title}"></h2>
+                <p style="color: #64748b; margin-top: 0.5rem;">Created on <span th:text="${#temporals.format(ticket.createdAt, 'yyyy-MM-dd HH:mm')}"></span></p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-direction: column; align-items: flex-end;">
+                <span class="status-badge" th:classappend="'status-' + ${ticket.status.name().toLowerCase()}" th:text="${ticket.status}"></span>
+                <span class="priority-badge" th:classappend="'priority-' + ${ticket.priority.name().toLowerCase()}" th:text="${ticket.priority}"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top: 0; margin-bottom: 1rem;">Description</h3>
+        <div class="description" th:text="${ticket.description}"></div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top: 0; margin-bottom: 1.5rem;">Ticket Details</h3>
+        <div class="detail-row">
+            <div class="detail-item">
+                <div class="detail-label">ID</div>
+                <div class="detail-value" th:text="${ticket.id}"></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Priority</div>
+                <div class="detail-value" th:text="${ticket.priority}"></div>
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div class="detail-item">
+                <div class="detail-label">Status</div>
+                <div class="detail-value" th:text="${ticket.status}"></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Created At</div>
+                <div class="detail-value" th:text="${#temporals.format(ticket.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></div>
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div class="detail-item">
+                <div class="detail-label">Created By</div>
+                <div class="detail-value" th:text="${ticket.createdBy.name}"></div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Assigned To</div>
+                <div class="detail-value" th:text="${ticket.assignedTo != null ? ticket.assignedTo.name + ' (' + ticket.assignedTo.role + ')' : 'Unassigned'}"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="button-group">
+        <a class="button" th:href="@{/tickets/{id}/edit(id=${ticket.id})}">Edit Ticket</a>
+        <a class="button secondary" th:href="@{/tickets}">Back to List</a>
+    </div>
+</div>
+</body>
+</html>

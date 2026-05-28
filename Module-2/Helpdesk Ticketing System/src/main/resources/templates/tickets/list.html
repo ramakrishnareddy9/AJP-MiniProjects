@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helpdesk Tickets</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <style>
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .title-row h1 { margin: 0; }
+        .filter-card { background: white; padding: 1.5rem; border-radius: 0.75rem; border: 1px solid #e2e8f0; margin-bottom: 1.5rem; }
+        .filters { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+        .filter-group { display: flex; flex-direction: column; }
+        .filter-group label { font-weight: 500; margin-bottom: 0.5rem; }
+        .filter-group input, .filter-group select { padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 0.45rem; }
+        .filter-actions { display: flex; gap: 0.5rem; align-items: flex-end; grid-column: 1 / -1; }
+        .filter-actions button, .filter-actions a { margin: 0; }
+        .table-card { background: white; border-radius: 0.75rem; overflow: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+        table { width: 100%; }
+        th { background: #e2e8f0; padding: 1rem 0.75rem; text-align: left; font-weight: 600; }
+        td { padding: 0.75rem; border-bottom: 1px solid #e2e8f0; }
+        tbody tr:hover { background: #fafbff; }
+        .title-link { color: #0f766e; text-decoration: none; font-weight: 500; }
+        .title-link:hover { text-decoration: underline; }
+        .status-badge { padding: 0.35rem 0.75rem; border-radius: 0.35rem; font-size: 0.85rem; font-weight: 500; display: inline-block; }
+        .priority-badge { padding: 0.35rem 0.75rem; border-radius: 0.35rem; font-size: 0.85rem; font-weight: 500; display: inline-block; }
+        .pagination { display: flex; gap: 0.5rem; margin-top: 1.5rem; flex-wrap: wrap; }
+        .page-link { padding: 0.4rem 0.7rem; border: 1px solid #94a3b8; border-radius: 0.4rem; text-decoration: none; color: #0f172a; background: white; }
+        .page-link.active { background: #0f766e; color: white; border-color: #0f766e; }
+        .muted { color: #64748b; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="title-row">
+        <h1>Helpdesk Ticketing System</h1>
+        <a class="button" th:href="@{/tickets/new}">+ Create Ticket</a>
+    </div>
+
+    <div class="filter-card">
+        <form method="get" th:action="@{/tickets}" class="filters">
+            <div class="filter-group">
+                <label for="query">Search</label>
+                <input id="query" name="query" type="text" th:value="${query}" placeholder="Search title or description">
+            </div>
+            <div class="filter-group">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="">All Statuses</option>
+                    <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}" th:selected="${status != null and status.name() == st.name()}"></option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority">
+                    <option value="">All Priorities</option>
+                    <option th:each="pr : ${priorities}" th:value="${pr}" th:text="${pr}" th:selected="${priority != null and priority.name() == pr.name()}"></option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="assignedToId">Assigned To</label>
+                <select id="assignedToId" name="assignedToId">
+                    <option value="">Any Agent</option>
+                    <option th:each="u : ${users}" th:value="${u.id}" th:text="${u.name}" th:selected="${assignedToId != null and assignedToId == u.id}"></option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="size">Page Size</label>
+                <select id="size" name="size">
+                    <option value="5" th:selected="${ticketPage.size == 5}">5 per page</option>
+                    <option value="10" th:selected="${ticketPage.size == 10}">10 per page</option>
+                    <option value="20" th:selected="${ticketPage.size == 20}">20 per page</option>
+                </select>
+            </div>
+            <div class="filter-actions">
+                <button class="button" type="submit">Apply Filters</button>
+                <a class="page-link" th:href="@{/tickets}">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-card">
+        <table>
+            <thead>
+            <tr>
+                <th style="width: 60px;">ID</th>
+                <th style="width: 35%;">Title</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Assigned To</th>
+                <th>Created By</th>
+                <th>Created At</th>
+                <th style="width: 80px;">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${ticketPage.isEmpty()}">
+                <td colspan="8" class="muted" style="text-align: center; padding: 2rem;">No tickets found.</td>
+            </tr>
+            <tr th:each="ticket : ${ticketPage.content}">
+                <td th:text="${ticket.id}"></td>
+                <td><a class="title-link" th:href="@{/tickets/{id}(id=${ticket.id})}" th:text="${ticket.title}"></a></td>
+                <td><span class="priority-badge" th:classappend="'priority-' + ${ticket.priority.name().toLowerCase()}" th:text="${ticket.priority}"></span></td>
+                <td><span class="status-badge" th:classappend="'status-' + ${ticket.status.name().toLowerCase()}" th:text="${ticket.status}"></span></td>
+                <td th:text="${ticket.assignedTo != null ? ticket.assignedTo.name : '-'}"></td>
+                <td th:text="${ticket.createdBy.name}"></td>
+                <td th:text="${#temporals.format(ticket.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                <td><a th:href="@{/tickets/{id}/edit(id=${ticket.id})}" style="color: #0f766e; text-decoration: none;">Edit</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination" th:if="${ticketPage.totalPages > 0}">
+        <a class="page-link"
+           th:if="${!ticketPage.first}"
+           th:href="@{/tickets(page=${ticketPage.number - 1},size=${ticketPage.size},query=${query},status=${status},priority=${priority},assignedToId=${assignedToId})}"
+           style="cursor: pointer;">← Prev</a>
+
+        <a th:each="i : ${#numbers.sequence(0, ticketPage.totalPages - 1)}"
+           class="page-link"
+           th:classappend="${i == ticketPage.number} ? 'active'"
+           th:text="${i + 1}"
+           th:href="@{/tickets(page=${i},size=${ticketPage.size},query=${query},status=${status},priority=${priority},assignedToId=${assignedToId})}"
+           style="cursor: pointer;"></a>
+
+        <a class="page-link"
+           th:if="${!ticketPage.last}"
+           th:href="@{/tickets(page=${ticketPage.number + 1},size=${ticketPage.size},query=${query},status=${status},priority=${priority},assignedToId=${assignedToId})}"
+           style="cursor: pointer;">Next →</a>
+    </div>
+</div>
+</body>
+</html>
